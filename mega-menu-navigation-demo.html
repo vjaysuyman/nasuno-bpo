@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Nasuno BPO — Responsive Mega Menu Demo</title>
+
+  <!-- Tailwind CDN keeps this prototype self-contained. For production, compile Tailwind locally. -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            nasuno: { green: '#20ad4b', deep: '#08752f', ink: '#101713', mist: '#f3f8f4' }
+          },
+          boxShadow: {
+            menu: '0 22px 60px rgba(15, 23, 42, .12)',
+            soft: '0 18px 50px rgba(16, 40, 25, .08)'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    html { scroll-padding-top: 5rem; }
+    body.menu-open { overflow: hidden; }
+    .nav-link { position: relative; }
+    .nav-link::after { content: ''; position: absolute; left: 1rem; right: 1rem; bottom: .35rem; height: 2px; transform: scaleX(0); transform-origin: left; background: #20ad4b; transition: transform .2s ease; }
+    .nav-link:hover::after, .nav-link:focus-visible::after, .nav-link[aria-expanded="true"]::after { transform: scaleX(1); }
+    .mega-link { display: block; border-radius: .55rem; padding: .38rem .5rem; color: #253129; transition: color .18s ease, background-color .18s ease, transform .18s ease; }
+    .mega-link:hover, .mega-link:focus-visible { color: #08752f; background: #edf8ef; transform: translateX(3px); outline: none; }
+    .mobile-sub-link { display: block; padding: .55rem .65rem; border-radius: .6rem; }
+    .mobile-sub-link:hover, .mobile-sub-link:focus-visible { color: #08752f; background: #edf8ef; outline: none; }
+    #mobile-toggle .hamburger-top { transform: translateY(-3px); }
+    #mobile-toggle .hamburger-bottom { transform: translateY(3px); }
+    #mobile-toggle.is-open .hamburger-top { transform: rotate(45deg); }
+    #mobile-toggle.is-open .hamburger-bottom { transform: rotate(-45deg); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-white font-sans text-slate-900 antialiased">
+  <!-- Fixed navigation: replace the N mark or sample destinations with your own brand. -->
+  <header id="site-header" class="fixed inset-x-0 top-0 z-50">
+    <div class="relative z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
+      <nav class="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8" aria-label="Main navigation">
+        <a href="#home" class="inline-flex shrink-0 items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-nasuno-green focus-visible:ring-offset-4" aria-label="Nasuno BPO home">
+          <span class="grid h-9 w-9 place-items-center rounded-xl bg-nasuno-green text-lg font-black text-white shadow-sm">N</span>
+          <span class="text-[15px] font-extrabold tracking-[.08em] text-nasuno-ink">NASUNO<span class="ml-1 font-medium tracking-normal text-slate-500">BPO</span></span>
+        </a>
+
+        <div class="hidden items-center lg:flex">
+          <a href="#home" class="nav-link rounded-full px-4 py-5 text-[13px] font-semibold text-slate-700 transition hover:text-nasuno-deep">Home</a>
+          <button type="button" class="nav-link desktop-menu-toggle rounded-full px-4 py-5 text-[13px] font-semibold text-slate-700 transition hover:text-nasuno-deep" data-menu-toggle="about" aria-expanded="false" aria-controls="mega-menu">About Us <span class="ml-1 inline-block text-[11px] transition-transform" aria-hidden="true">⌄</span></button>
+          <button type="button" class="nav-link desktop-menu-toggle rounded-full px-4 py-5 text-[13px] font-semibold text-slate-700 transition hover:text-nasuno-deep" data-menu-toggle="services" aria-expanded="false" aria-controls="mega-menu">Services <span class="ml-1 inline-block text-[11px] transition-transform" aria-hidden="true">⌄</span></button>
+          <button type="button" class="nav-link desktop-menu-toggle rounded-full px-4 py-5 text-[13px] font-semibold text-slate-700 transition hover:text-nasuno-deep" data-menu-toggle="why" aria-expanded="false" aria-controls="mega-menu">Why Choose Us <span class="ml-1 inline-block text-[11px] transition-transform" aria-hidden="true">⌄</span></button>
+          <a href="#contact" class="nav-link rounded-full px-4 py-5 text-[13px] font-semibold text-slate-700 transition hover:text-nasuno-deep">Contact Us</a>
+        </div>
+
+        <div class="hidden items-center lg:flex">
+          <a href="#contact" class="rounded-full bg-nasuno-green px-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_20px_rgba(32,173,75,.2)] transition hover:-translate-y-0.5 hover:bg-nasuno-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-nasuno-green focus-visible:ring-offset-2">Get a Free Quote <span aria-hidden="true">↗</span></a>
+        </div>
+
+        <button id="mobile-toggle" type="button" class="relative grid h-10 w-10 place-items-center rounded-full text-nasuno-ink transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-nasuno-green lg:hidden" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open navigation">
+          <span class="hamburger-top absolute h-0.5 w-5 rounded-full bg-current transition duration-200"></span>
+          <span class="hamburger-bottom absolute h-0.5 w-5 rounded-full bg-current transition duration-200"></span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Soft blur overlay: closes the menu when clicked. -->
+    <button id="page-overlay" type="button" class="pointer-events-none fixed inset-x-0 bottom-0 top-16 z-20 cursor-default bg-slate-950/20 opacity-0 backdrop-blur-md transition-opacity duration-300" aria-label="Close navigation" aria-hidden="true" tabindex="-1"></button>
+
+    <!-- Full-width desktop mega-menu. About Us has the five requested links in order. -->
+    <div id="mega-menu" class="invisible pointer-events-none fixed inset-x-0 top-16 z-30 -translate-y-2 border-b border-slate-200/80 bg-white/95 opacity-0 shadow-menu backdrop-blur-xl transition duration-200 ease-out" aria-hidden="true">
+      <section class="mega-panel hidden" data-menu-panel="about" aria-label="About Nasuno">
+        <div class="mx-auto grid max-w-5xl grid-cols-1 gap-9 px-6 py-8 sm:px-10 md:grid-cols-[1.15fr_1fr_1fr] md:gap-12 md:py-10">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[.19em] text-slate-400">Explore About Us</p>
+            <ul class="mt-3 space-y-1 text-[15px] font-medium">
+              <li><a class="mega-link" href="#about-overview">About overview</a></li>
+              <li><a class="mega-link" href="#mission-vision">Mission &amp; vision</a></li>
+              <li><a class="mega-link" href="#core-values">Core values</a></li>
+              <li><a class="mega-link" href="#our-workspace">Our workspace</a></li>
+              <li><a class="mega-link" href="#visit-us">Visit us</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[.19em] text-slate-400">Our purpose</p>
+            <h2 class="mt-3 text-2xl font-semibold leading-tight tracking-tight text-nasuno-ink">People first.<br><span class="text-nasuno-green">Progress together.</span></h2>
+            <p class="mt-3 max-w-xs text-sm leading-6 text-slate-600">Meet the people, principles, and practical support behind Nasuno BPO OPC.</p>
+          </div>
+          <div class="rounded-2xl bg-nasuno-mist p-5">
+            <p class="text-[11px] font-bold uppercase tracking-[.17em] text-nasuno-deep">Rooted in the Philippines</p>
+            <p class="mt-2 text-sm leading-6 text-slate-700">A thoughtful outsourcing partner for teams that value clear communication and dependable work.</p>
+            <a class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-nasuno-deep hover:text-nasuno-ink" href="#contact">Start a conversation <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="mega-panel hidden" data-menu-panel="services" aria-label="Nasuno services">
+        <div class="mx-auto grid max-w-5xl grid-cols-1 gap-9 px-6 py-8 sm:px-10 md:grid-cols-[1.15fr_1fr_1fr] md:gap-12 md:py-10">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[.19em] text-slate-400">Explore services</p>
+            <h2 class="mt-3 text-2xl font-semibold leading-tight tracking-tight text-nasuno-ink">Flexible support<br>for the work ahead.</h2>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[.19em] text-slate-400">Customer &amp; sales</p>
+            <ul class="mt-3 space-y-1 text-[15px] font-medium">
+              <li><a class="mega-link" href="#customer-service">Customer service</a></li>
+              <li><a class="mega-link" href="#sales-representatives">Sales representatives</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[.19em] text-slate-400">Operations &amp; growth</p>
+            <ul class="mt-3 space-y-1 text-[15px] font-medium">
+              <li><a class="mega-link" href="#data-entry">Data entry</a></li>
+              <li><a class="mega-link" href="#lead-generation">Lead generation</a></li>
+              <li><a class="mega-link" href="#contact">Discuss your needs →</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="mega-panel hidden" data-menu-panel="why" aria-label="Why choose Nasuno">
+        <div class="mx-auto grid max-w-5xl grid-cols-1 gap-9 px-6 py-8 sm:px-10 md:grid-cols-[1.15fr_1fr_1fr] md:gap-12 md:py-10">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[.19em] text-slate-400">Why Nasuno</p>
+            <h2 class="mt-3 text-2xl font-semibold leading-tight tracking-tight text-nasuno-ink">Support that fits<br><span class="text-nasuno-green">the way you work.</span></h2>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-[.19em] text-slate-400">Our strengths</p>
+            <ul class="mt-3 space-y-1 text-[15px] font-medium">
+              <li><a class="mega-link" href="#strengths">Cost-conscious support</a></li>
+              <li><a class="mega-link" href="#strengths">Flexible capacity</a></li>
+              <li><a class="mega-link" href="#strengths">Dedicated people</a></li>
+              <li><a class="mega-link" href="#strengths">Reliable partnership</a></li>
+            </ul>
+          </div>
+          <div class="rounded-2xl bg-nasuno-mist p-5">
+            <p class="text-[11px] font-bold uppercase tracking-[.17em] text-nasuno-deep">A clear way to begin</p>
+            <p class="mt-2 text-sm leading-6 text-slate-700">We learn about your workflow, shape the right support, and stay in touch as your needs change.</p>
+            <a class="mt-4 inline-flex items-center gap-2 text-sm font-bold text-nasuno-deep hover:text-nasuno-ink" href="#how-it-works">See how it works <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Mobile menu uses accordions so every main link stays visible without crowding the screen. -->
+    <div id="mobile-menu" class="fixed inset-x-0 bottom-0 top-16 z-30 hidden overflow-y-auto border-b border-slate-200 bg-white/90 px-5 pb-8 pt-2 shadow-menu backdrop-blur-xl lg:hidden">
+      <a href="#home" class="mobile-link block border-b border-slate-100 py-4 text-base font-semibold text-slate-800">Home</a>
+      <div class="border-b border-slate-100">
+        <button type="button" class="mobile-menu-toggle flex w-full items-center justify-between py-4 text-base font-semibold text-slate-800" data-mobile-toggle="mobile-about" aria-expanded="false" aria-controls="mobile-about">About Us <span class="mobile-chevron transition-transform" aria-hidden="true">⌄</span></button>
+        <div id="mobile-about" class="hidden grid-cols-1 gap-1 pb-4 pl-2 text-sm text-slate-600">
+          <a class="mobile-sub-link" href="#about-overview">About overview</a><a class="mobile-sub-link" href="#mission-vision">Mission &amp; vision</a><a class="mobile-sub-link" href="#core-values">Core values</a><a class="mobile-sub-link" href="#our-workspace">Our workspace</a><a class="mobile-sub-link" href="#visit-us">Visit us</a>
+        </div>
+      </div>
+      <div class="border-b border-slate-100">
+        <button type="button" class="mobile-menu-toggle flex w-full items-center justify-between py-4 text-base font-semibold text-slate-800" data-mobile-toggle="mobile-services" aria-expanded="false" aria-controls="mobile-services">Services <span class="mobile-chevron transition-transform" aria-hidden="true">⌄</span></button>
+        <div id="mobile-services" class="hidden grid-cols-1 gap-1 pb-4 pl-2 text-sm text-slate-600">
+          <a class="mobile-sub-link" href="#customer-service">Customer service</a><a class="mobile-sub-link" href="#sales-representatives">Sales representatives</a><a class="mobile-sub-link" href="#data-entry">Data entry</a><a class="mobile-sub-link" href="#lead-generation">Lead generation</a>
+        </div>
+      </div>
+      <div class="border-b border-slate-100">
+        <button type="button" class="mobile-menu-toggle flex w-full items-center justify-between py-4 text-base font-semibold text-slate-800" data-mobile-toggle="mobile-why" aria-expanded="false" aria-controls="mobile-why">Why Choose Us <span class="mobile-chevron transition-transform" aria-hidden="true">⌄</span></button>
+        <div id="mobile-why" class="hidden grid-cols-1 gap-1 pb-4 pl-2 text-sm text-slate-600">
+          <a class="mobile-sub-link" href="#strengths">Our strengths</a><a class="mobile-sub-link" href="#how-it-works">How it works</a><a class="mobile-sub-link" href="#faq">Frequently asked questions</a>
+        </div>
+      </div>
+      <a href="#contact" class="mobile-link block border-b border-slate-100 py-4 text-base font-semibold text-slate-800">Contact Us</a>
+      <a href="#contact" class="mt-5 inline-flex rounded-full bg-nasuno-green px-5 py-3 text-sm font-bold text-white shadow-sm">Get a Free Quote ↗</a>
+    </div>
+  </header>
+
+  <!-- Sample page content below gives the blur overlay something to sit over. -->
+  <main id="home" class="pt-16">
+    <section class="relative isolate overflow-hidden bg-gradient-to-br from-[#f5faf6] via-white to-[#eaf5ed]">
+      <div class="pointer-events-none absolute -right-24 top-8 -z-10 h-96 w-96 rounded-full bg-green-200/50 blur-3xl"></div>
+      <div class="mx-auto grid min-h-[570px] max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-[1.1fr_.9fr] md:px-10">
+        <div class="max-w-2xl">
+          <p class="mb-5 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.2em] text-slate-500"><span class="h-2 w-2 rounded-full bg-nasuno-green"></span> Business process outsourcing · Philippines</p>
+          <h1 class="text-5xl font-semibold leading-[1.04] tracking-[-.055em] text-nasuno-ink sm:text-6xl lg:text-7xl">Your work,<br>with room to <span class="text-nasuno-green">grow.</span></h1>
+          <p class="mt-6 max-w-xl text-base leading-8 text-slate-600 sm:text-lg">Dependable people and practical business support to help your team serve customers, grow sales, and stay focused on what matters.</p>
+          <div class="mt-8 flex flex-wrap gap-3"><a href="#contact" class="rounded-full bg-nasuno-green px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(32,173,75,.2)] transition hover:-translate-y-0.5 hover:bg-nasuno-deep">Get a Free Quote ↗</a><a href="#customer-service" class="rounded-full border border-slate-300 bg-white/80 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-nasuno-green hover:text-nasuno-deep">Explore our services →</a></div>
+          <p class="mt-6 text-xs font-medium text-slate-500">✓ Dedicated support. Built around your business.</p>
+        </div>
+        <div class="relative mx-auto w-full max-w-lg">
+          <div class="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-green-200/60 via-white to-emerald-100/70 blur-xl"></div>
+          <div class="relative rounded-[1.7rem] border border-white/80 bg-white/75 p-6 shadow-soft backdrop-blur-sm sm:p-8">
+            <p class="text-xs font-bold uppercase tracking-[.18em] text-nasuno-deep">Support that scales with you</p>
+            <div class="mt-6 space-y-3">
+              <div class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm"><span class="grid h-11 w-11 place-items-center rounded-xl bg-green-50 text-xl text-nasuno-green">◌</span><div><p class="font-semibold text-slate-900">Customer experience</p><p class="mt-1 text-sm text-slate-500">Helpful, thoughtful support</p></div></div>
+              <div class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm"><span class="grid h-11 w-11 place-items-center rounded-xl bg-green-50 text-xl text-nasuno-green">↗</span><div><p class="font-semibold text-slate-900">Sales support</p><p class="mt-1 text-sm text-slate-500">More time for new opportunities</p></div></div>
+              <div class="flex items-center gap-4 rounded-2xl bg-white p-4 shadow-sm"><span class="grid h-11 w-11 place-items-center rounded-xl bg-green-50 text-xl text-nasuno-green">▤</span><div><p class="font-semibold text-slate-900">Reliable operations</p><p class="mt-1 text-sm text-slate-500">Accurate work, day to day</p></div></div>
+            </div>
+            <div class="mt-5 flex items-center justify-between rounded-xl bg-nasuno-ink px-4 py-3 text-white"><span class="text-sm font-semibold">A partner in your corner</span><span class="text-xs text-green-200">NASUNO BPO</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about-overview" class="mx-auto max-w-6xl px-6 py-20 md:px-10"><p class="text-xs font-bold uppercase tracking-[.18em] text-nasuno-deep">About Nasuno</p><h2 class="mt-3 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">A people-first partner for essential work.</h2><p class="mt-4 max-w-2xl leading-7 text-slate-600">Nasuno BPO OPC helps growing businesses build dependable capacity with thoughtful, flexible support.</p><div id="mission-vision" class="mt-8 grid gap-4 sm:grid-cols-2"><article class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h3 class="font-semibold">Our mission</h3><p class="mt-2 text-sm leading-6 text-slate-600">Make reliable business support accessible through capable people and clear communication.</p></article><article id="core-values" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"><h3 class="font-semibold">Our values</h3><p class="mt-2 text-sm leading-6 text-slate-600">Integrity, empathy, ownership, and continuous growth guide the way we work.</p></article></div></section>
+    <section class="bg-nasuno-mist"><div class="mx-auto grid max-w-6xl gap-6 px-6 py-16 md:grid-cols-4 md:px-10"><article id="customer-service" class="rounded-2xl bg-white p-6 shadow-sm"><p class="text-xs font-bold text-nasuno-deep">01 / SUPPORT</p><h3 class="mt-4 font-semibold">Customer service</h3><p class="mt-2 text-sm leading-6 text-slate-600">Helpful care across customer conversations.</p></article><article id="sales-representatives" class="rounded-2xl bg-white p-6 shadow-sm"><p class="text-xs font-bold text-nasuno-deep">02 / SALES</p><h3 class="mt-4 font-semibold">Sales representatives</h3><p class="mt-2 text-sm leading-6 text-slate-600">Flexible support for outreach and follow-up.</p></article><article id="data-entry" class="rounded-2xl bg-white p-6 shadow-sm"><p class="text-xs font-bold text-nasuno-deep">03 / OPERATIONS</p><h3 class="mt-4 font-semibold">Data entry</h3><p class="mt-2 text-sm leading-6 text-slate-600">Accurate handling for your everyday records.</p></article><article id="lead-generation" class="rounded-2xl bg-white p-6 shadow-sm"><p class="text-xs font-bold text-nasuno-deep">04 / GROWTH</p><h3 class="mt-4 font-semibold">Lead generation</h3><p class="mt-2 text-sm leading-6 text-slate-600">Research and outreach to help find opportunities.</p></article></div></section>
+    <section id="strengths" class="mx-auto max-w-6xl px-6 py-20 md:px-10"><p class="text-xs font-bold uppercase tracking-[.18em] text-nasuno-deep">Why Nasuno</p><h2 class="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Support that fits the way you work.</h2><div id="how-it-works" class="mt-8 grid gap-4 sm:grid-cols-3"><article class="rounded-2xl border border-slate-200 p-6"><span class="text-2xl font-bold text-nasuno-green">01</span><h3 class="mt-3 font-semibold">Understand your needs</h3><p class="mt-2 text-sm leading-6 text-slate-600">We learn about your workflow and goals.</p></article><article id="our-workspace" class="rounded-2xl border border-slate-200 p-6"><span class="text-2xl font-bold text-nasuno-green">02</span><h3 class="mt-3 font-semibold">Build the right support</h3><p class="mt-2 text-sm leading-6 text-slate-600">We shape a practical plan with your team.</p></article><article id="visit-us" class="rounded-2xl border border-slate-200 p-6"><span class="text-2xl font-bold text-nasuno-green">03</span><h3 class="mt-3 font-semibold">Grow together</h3><p class="mt-2 text-sm leading-6 text-slate-600">We stay connected as your priorities evolve.</p></article></div><div id="faq" class="mt-8 rounded-2xl bg-nasuno-mist p-6"><h3 class="font-semibold">Frequently asked questions</h3><p class="mt-2 text-sm leading-6 text-slate-600">Have a question about getting started? <a class="font-semibold text-nasuno-deep underline decoration-green-300 underline-offset-4" href="#contact">Talk with our team.</a></p></div></section>
+    <section id="contact" class="bg-nasuno-ink px-6 py-14 text-center text-white"><p class="text-sm font-semibold text-green-200">Ready to get started?</p><h2 class="mx-auto mt-2 max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">Let's build support around your goals.</h2><a href="mailto:mlp@nasunobponbi.com" class="mt-6 inline-flex rounded-full bg-nasuno-green px-5 py-3 text-sm font-bold text-white transition hover:bg-green-600">Get a Free Quote ↗</a></section>
+  </main>
+
+  <script>
+    // Desktop: open the matching panel on hover, keyboard focus, or click.
+    const header = document.getElementById('site-header');
+    const overlay = document.getElementById('page-overlay');
+    const megaMenu = document.getElementById('mega-menu');
+    const desktopButtons = Array.from(document.querySelectorAll('.desktop-menu-toggle'));
+    const panels = Array.from(document.querySelectorAll('[data-menu-panel]'));
+    const mobileButton = document.getElementById('mobile-toggle');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const desktopMode = window.matchMedia('(min-width: 1024px)');
+    let activeMenu = null;
+    let hoverTimer;
+
+    function showOverlay(show) {
+      overlay.classList.toggle('opacity-100', show);
+      overlay.classList.toggle('pointer-events-auto', show);
+      overlay.classList.toggle('pointer-events-none', !show);
+      overlay.setAttribute('aria-hidden', String(!show));
+      document.body.classList.toggle('menu-open', show && !desktopMode.matches);
+    }
+
+    function closeMegaMenu() {
+      activeMenu = null;
+      megaMenu.classList.add('invisible', 'pointer-events-none', '-translate-y-2', 'opacity-0');
+      megaMenu.setAttribute('aria-hidden', 'true');
+      panels.forEach(panel => { panel.classList.add('hidden'); panel.setAttribute('aria-hidden', 'true'); });
+      desktopButtons.forEach(button => button.setAttribute('aria-expanded', 'false'));
+      showOverlay(false);
+    }
+
+    function openMegaMenu(name) {
+      if (!desktopMode.matches) return;
+      clearTimeout(hoverTimer);
+      activeMenu = name;
+      panels.forEach(panel => {
+        const selected = panel.dataset.menuPanel === name;
+        panel.classList.toggle('hidden', !selected);
+        panel.setAttribute('aria-hidden', String(!selected));
+      });
+      desktopButtons.forEach(button => button.setAttribute('aria-expanded', String(button.dataset.menuToggle === name)));
+      megaMenu.classList.remove('invisible', 'pointer-events-none', '-translate-y-2', 'opacity-0');
+      megaMenu.setAttribute('aria-hidden', 'false');
+      showOverlay(true);
+    }
+
+    desktopButtons.forEach(button => {
+      button.addEventListener('pointerenter', () => openMegaMenu(button.dataset.menuToggle));
+      button.addEventListener('focus', () => openMegaMenu(button.dataset.menuToggle));
+      button.addEventListener('click', () => activeMenu === button.dataset.menuToggle ? closeMegaMenu() : openMegaMenu(button.dataset.menuToggle));
+    });
+    header.addEventListener('pointerenter', () => clearTimeout(hoverTimer));
+    header.addEventListener('pointerleave', event => {
+      if (desktopMode.matches && !header.contains(event.relatedTarget)) hoverTimer = setTimeout(closeMegaMenu, 140);
+    });
+
+    function setMobileOpen(open) {
+      if (open) closeMegaMenu();
+      mobileMenu.classList.toggle('hidden', !open);
+      mobileButton.setAttribute('aria-expanded', String(open));
+      mobileButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      mobileButton.classList.toggle('is-open', open);
+      showOverlay(open);
+    }
+
+    mobileButton.addEventListener('click', () => setMobileOpen(mobileButton.getAttribute('aria-expanded') !== 'true'));
+    document.querySelectorAll('.mobile-menu-toggle').forEach(button => {
+      button.addEventListener('click', () => {
+        const panel = document.getElementById(button.getAttribute('aria-controls'));
+        const opening = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(opening));
+        panel.classList.toggle('hidden', !opening);
+        panel.classList.toggle('grid', opening);
+        button.querySelector('.mobile-chevron').classList.toggle('rotate-180', opening);
+      });
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setMobileOpen(false)));
+    overlay.addEventListener('click', () => { closeMegaMenu(); setMobileOpen(false); });
+    document.addEventListener('click', event => { if (!header.contains(event.target)) closeMegaMenu(); });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { closeMegaMenu(); setMobileOpen(false); }
+    });
+    desktopMode.addEventListener('change', event => { closeMegaMenu(); if (event.matches) setMobileOpen(false); });
+  </script>
+</body>
+</html>

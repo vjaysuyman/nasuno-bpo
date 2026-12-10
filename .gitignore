@@ -1,0 +1,44 @@
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs, temporary files, and local backups
+*.log
+*.tmp
+*.temp
+*.bak
+*.backup
+*.orig
+*.swp
+*.swo
+*~
+
+# Local credentials and configuration
+.env
+.env.*
+!.env.example
+wp-config.php
+wp-config-local.php
+wp-config.*.php
+auth.json
+composer-auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+
+# Database exports are ignored by default. Only add a sanitized demo export
+# after checking it contains no real user accounts, contact submissions, or secrets.
+*.sql
+*.sql.gz
+*.dump
+!database/nasuno-demo.sql
+
+# Generated archives
+*.zip
+*.7z
+*.rar
